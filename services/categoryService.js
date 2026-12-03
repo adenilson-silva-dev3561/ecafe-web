@@ -1,6 +1,5 @@
 import { request } from "./api.js";
-
-const API_BASE = window.ECAFE_API_BASE || "http://localhost:8080/api/v1";
+import { API_BASE } from "./apiConfig.js";
 
 function normalizeCategoryList(data) {
   if (Array.isArray(data)) return data;

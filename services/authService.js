@@ -1,7 +1,8 @@
+import { API_BASE } from "./apiConfig.js";
+
 const SESSION_KEY = "ecafe_session";
 const REMEMBERED_EMAIL_KEY = "ecafe_remembered_email";
 const AUTH_FEEDBACK_KEY = "ecafe_auth_feedback";
-const API_BASE = window.ECAFE_API_BASE || "http://localhost:8080/api/v1";
 const TOKEN_REFRESH_SKEW_MS = 30_000;
 
 const LEGACY_AUTH_KEYS = [
@@ -301,22 +302,23 @@ async function performRefreshSession() {
   const refreshToken = session?.refreshToken?.trim();
 
   if (!refreshToken) {
+    console.log("❌ Não foi possível renovar a sessão. Redirecionando para login.");
     return false;
   }
+
+  console.log("🔄 Access token expirado. Renovando sessão...");
 
   const response = await fetch(`${API_BASE}/auth/refresh`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
-      ...(session?.accessToken
-        ? { Authorization: `Bearer ${session.accessToken}` }
-        : {}),
     },
     body: JSON.stringify({ refreshToken }),
   }).catch(() => null);
 
   if (!response?.ok) {
+    console.log("❌ Não foi possível renovar a sessão. Redirecionando para login.");
     return false;
   }
 
@@ -325,6 +327,7 @@ async function performRefreshSession() {
   );
 
   if (!data.accessToken) {
+    console.log("❌ Não foi possível renovar a sessão. Redirecionando para login.");
     return false;
   }
 
@@ -341,6 +344,7 @@ async function performRefreshSession() {
     },
   );
 
+  console.log("✅ Token renovado com sucesso. Usuário continuará conectado.");
   return true;
 }
 

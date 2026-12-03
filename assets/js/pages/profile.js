@@ -1,4 +1,5 @@
 import { ensureAuthReady, logout } from "../../../services/authService.js";
+import { expireSession } from "../../../services/api.js";
 import {
   getCurrentCustomer,
   updateCustomerById,
@@ -234,8 +235,10 @@ function payloadFromForm() {
 async function loadProfile() {
   setLoading(true);
   try {
-    if (!(await ensureAuthReady()))
-      throw new Error("Sua sessão expirou. Faça login novamente.");
+    if (!(await ensureAuthReady())) {
+      await expireSession();
+      return;
+    }
     const customer = await getCurrentCustomer();
     customerId = customer?.id ?? null;
     if (customerId === null || customerId === undefined) {

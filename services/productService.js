@@ -1,7 +1,6 @@
 import { request } from "./api.js";
 import { applyUnitTypeToProduct } from "./productUnit.js";
-
-const API_BASE = window.ECAFE_API_BASE || "http://localhost:8080/api/v1";
+import { API_BASE } from "./apiConfig.js";
 
 function normalizeProduct(product) {
   if (!product) return null;
